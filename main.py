@@ -10,6 +10,9 @@ LINE = (
 
 
 def main() -> None:
+    # Ensure the output file is world-readable regardless of the
+    # caller's umask (e.g. a restrictive 077 in the judging sandbox).
+    os.umask(0o022)
     output_dir = "/output"
     try:
         os.makedirs(output_dir, exist_ok=True)
@@ -23,6 +26,10 @@ def main() -> None:
         path = os.path.join(local_dir, "entry.txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write(LINE + "\n")
+
+    # Explicitly make the result world-readable; umask alone does not
+    # loosen permissions on a pre-existing file.
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
